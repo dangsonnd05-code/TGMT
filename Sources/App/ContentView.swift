@@ -458,7 +458,7 @@ struct ContentView: View {
         loadingMessage = "Đang tự động ghép Panorama..."
 
         DispatchQueue.global(qos: .userInitiated).async {
-            let res = PanoramaBridge.stitchImages(imgs, autoCrop: crop, waveCorrection: wave)
+            let res = PanoramaBridge.stitch(imgs, autoCrop: crop, waveCorrection: wave)
             DispatchQueue.main.async {
                 isProcessing = false
                 lastDurationMs = res.durationMs
