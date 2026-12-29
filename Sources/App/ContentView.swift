@@ -49,7 +49,7 @@ struct ContentView: View {
     @State private var contrast: Double = 1.0
     @State private var sharpness: Double = 0.0
 
-    @State private var shareImageItem: UIImage?
+    @State private var shareWrapper: SelectedPhotoItem?
     @State private var alertMessage: String?
 
     var body: some View {
@@ -237,7 +237,7 @@ struct ContentView: View {
                     }
                     Button("Chia sẻ") {
                         if let img = displayImage {
-                            shareImageItem = img
+                            shareWrapper = SelectedPhotoItem(image: img)
                         }
                     }
                 }
@@ -264,10 +264,7 @@ struct ContentView: View {
         .sheet(isPresented: $showCropSheet) {
             manualCropView
         }
-        .sheet(item: Binding(
-            get: { shareImageItem.map { SelectedPhotoItem(image: $0) } },
-            set: { if $0 == nil { shareImageItem = nil } }
-        )) { wrapper in
+        .sheet(item: $shareWrapper) { wrapper in
             ActivityView(activityItems: [wrapper.image])
         }
         .alert("Thông báo", isPresented: Binding(

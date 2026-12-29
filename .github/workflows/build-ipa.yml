@@ -23,6 +23,17 @@ jobs:
           if [ ! -d Frameworks/opencv2.framework ]; then
             find Frameworks -maxdepth 3 -name "opencv2.framework" -exec mv {} Frameworks/ \;
           fi
+          if [ -d Frameworks/opencv2.framework/Versions/A ]; then
+            echo "Flattening legacy Versions/A framework layout for Xcode 16..."
+            mkdir -p Frameworks/opencv2_flat
+            cp -RL Frameworks/opencv2.framework/Versions/A/opencv2 Frameworks/opencv2_flat/
+            cp -RL Frameworks/opencv2.framework/Versions/A/Headers Frameworks/opencv2_flat/
+            if [ -d Frameworks/opencv2.framework/Versions/A/Resources ]; then
+              cp -RL Frameworks/opencv2.framework/Versions/A/Resources/* Frameworks/opencv2_flat/
+            fi
+            rm -rf Frameworks/opencv2.framework
+            mv Frameworks/opencv2_flat Frameworks/opencv2.framework
+          fi
           ls -la Frameworks/opencv2.framework
 
       - name: Install XcodeGen and Generate Project
@@ -32,17 +43,26 @@ jobs:
 
       - name: Archive Unsigned iOS App
         run: |
+          mkdir -p build
+          set -o pipefail
           xcodebuild archive \
             -project PanoramaStudio.xcodeproj \
             -scheme PanoramaStudio \
             -configuration Release \
+            -sdk iphoneos \
             -destination "generic/platform=iOS" \
             -archivePath build/PanoramaStudio.xcarchive \
             ARCHS=arm64 \
             ONLY_ACTIVE_ARCH=NO \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_ALLOWED=NO
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee build/xcodebuild.log || {
+              echo "### Xcodebuild Errors" >> "$GITHUB_STEP_SUMMARY"
+              echo '```' >> "$GITHUB_STEP_SUMMARY"
+              grep -E "error:|fatal error:|Undefined|ld:|FAILED" build/xcodebuild.log | tail -n 80 >> "$GITHUB_STEP_SUMMARY" || tail -n 80 build/xcodebuild.log >> "$GITHUB_STEP_SUMMARY"
+              echo '```' >> "$GITHUB_STEP_SUMMARY"
+              exit 1
+            }
 
       - name: Package Unsigned IPA
         run: |

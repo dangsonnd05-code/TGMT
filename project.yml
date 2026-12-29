@@ -31,7 +31,7 @@ targets:
         SWIFT_VERSION: "5.0"
         CLANG_CXX_LANGUAGE_STANDARD: c++17
         CLANG_CXX_LIBRARY: libc++
-        SWIFT_OBJC_BRIDGING_HEADER: Sources/Bridge/PanoramaStudio-Bridging-Header.h
+        SWIFT_OBJC_BRIDGING_HEADER: "$(SRCROOT)/Sources/Bridge/PanoramaStudio-Bridging-Header.h"
         HEADER_SEARCH_PATHS:
           - "$(SRCROOT)/Sources/Core"
           - "$(SRCROOT)/Frameworks/opencv2.framework/Headers"
@@ -40,6 +40,7 @@ targets:
         OTHER_LDFLAGS:
           - "$(inherited)"
           - "-lc++"
+          - "-lz"
         ENABLE_BITCODE: "NO"
         CODE_SIGN_STYLE: Manual
         CODE_SIGN_IDENTITY: ""
