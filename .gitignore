@@ -1,0 +1,4 @@
+build/
+Frameworks/
+*.xcodeproj/
+.DS_Store
